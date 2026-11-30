@@ -29,11 +29,16 @@ function openInput(node: NodeId): NodeInput {
   return input;
 }
 
+// An agent TUI that reads the pasted text and Enter in one chunk takes Enter as part of the paste: the text stays in its
+// input line and is not sent. The daemon presses keys with the same gap (KEY_GAP in src/daemon/waits.rs).
+const ENTER_GAP_MS = 150;
+
 export const typeInto =
   (node: NodeId): Delivery =>
-  (text, paths) => {
+  async (text, paths) => {
     const input = openInput(node);
     input.paste([text, paths.map(quotePath).join(' ')].filter((part) => part !== '').join('\n'));
+    await new Promise((done) => setTimeout(done, ENTER_GAP_MS));
     input.enter();
   };
 
